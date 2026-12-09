@@ -9,6 +9,10 @@ browser ◀──GET /flights── syd-radar-flights Worker
 browser ◀──websocket── untappd-venue-fetcher Worker (separate repo; pushes check-ins)
 ```
 
+**Friends feed key (#232):** the `?feed=friends` stream is gated by the fetcher's `FEED_KEY` secret. The key is not
+in the bundle; open `https://syd-departures.pages.dev/#key=<key>` once on each display (kept in `localStorage`,
+removed from the address bar). Without it the beer board shows `LOCKED · OPEN KEY LINK`.
+
 Home Assistant pushes outbound, so it needs no public exposure for this app and no Home Assistant token exists
 anywhere in the browser or the Worker. The only secret is a random shared `INGEST_SECRET`.
 

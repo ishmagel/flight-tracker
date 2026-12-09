@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { parseCheckinMessage } from '../utils/checkinMessage';
 import { backoffDelay } from '../utils/feedLogic';
+import { loadFeedKey, needsKey, withKey } from '../utils/feedKey';
 
-// Check-ins stream from the untappd-venue-fetcher Worker over a websocket (no credentials):
-// recent check-ins on connect, then new ones as they arrive.
+// Check-ins stream from the untappd-venue-fetcher Worker over a websocket: recent check-ins on connect,
+// then new ones as they arrive. The friends feed needs a key, unlocked per display (see utils/feedKey.js).
 const wsUrl = import.meta.env.VITE_UNTAPPD_WS_URL;
 
 export function useUntappdCheckins() {
@@ -31,6 +32,12 @@ export function useUntappdCheckins() {
 
   useEffect(() => {
     if (!wsUrl) { setLoading(false); return; }
+    let url = wsUrl;
+    if (needsKey(wsUrl)) {
+      const key = loadFeedKey();
+      if (!key) { setLoading(false); setError('LOCKED'); return; }
+      url = withKey(wsUrl, key);
+    }
 
     let destroyed  = false;
     let retryTimer = null;
@@ -38,7 +45,7 @@ export function useUntappdCheckins() {
 
     function connect() {
       if (destroyed) return;
-      const ws = new WebSocket(wsUrl);
+      const ws = new WebSocket(url);
 
       ws.onopen = () => { retries = 0; setError(null); setLoading(false); };
       ws.onmessage = evt => {

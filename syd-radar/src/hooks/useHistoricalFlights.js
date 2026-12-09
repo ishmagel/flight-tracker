@@ -1,5 +1,5 @@
 const DEFAULT_ICAO = 'YSSY';
-// In production, requests go through the Worker proxy (no CORS issues, optional auth).
+// Optional proxy via VITE_OPENSKY_PROXY (the untappd-venue-fetcher /opensky relay was removed, border-spectrum #232).
 // Locally, fall back to direct OpenSky with optional basic auth.
 const PROXY = import.meta.env.VITE_OPENSKY_PROXY;
 const BASE  = PROXY ?? 'https://opensky-network.org/api';
