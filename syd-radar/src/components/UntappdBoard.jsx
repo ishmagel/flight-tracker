@@ -42,7 +42,7 @@ export default function UntappdBoard() {
       columns={COLS}
       loading={loading}
       loadingMsg="FETCHING CHECK-INS…"
-      emptyMsg="NO CHECK-INS"
+      emptyMsg={error === 'LOCKED' ? 'LOCKED · OPEN KEY LINK' : 'NO CHECK-INS'}
       hasData={visible.length > 0}
       cursor={cursor}
       total={0}
