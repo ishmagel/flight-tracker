@@ -51,6 +51,11 @@ describe('mergeFlights', () => {
     expect(r.list).toHaveLength(100);
     expect(r.list[0]._timeMs).toBe(5_000);
   });
+  it('sorts out-of-order flights newest first by _timeMs', () => {
+    const seen = new Set();
+    const r = mergeFlights([], [{ id: 'old', time: 100 }, { id: 'new', time: 300 }, { id: 'mid', time: 200 }], seen);
+    expect(r.list.map(f => f.id)).toEqual(['new', 'mid', 'old']);
+  });
 });
 
 describe('parseCheckinMessage extras', () => {

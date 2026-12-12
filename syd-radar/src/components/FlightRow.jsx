@@ -1,52 +1,32 @@
 import SplitFlapText from './SplitFlapText';
 import AirlineLogo   from './AirlineLogo';
 import PlaneIcon      from './PlaneIcon';
-import { getIataCode, getAirportCity } from '../utils/airlineMap';
+import { resolveAirlineIata } from '../utils/airlineMap';
+import {
+  formatFlightNum,
+  formatCity,
+  formatFlightTime,
+  formatFlightTooltip,
+} from '../utils/formatters';
 import './FlightRow.css';
 
+const FLIGHT_LEN  = 8;
 const AIRPORT_LEN = 13;
-const SYD_TZ      = 'Australia/Sydney';
-
-function formatFlightNum(callsign, iata, flightNum) {
-  if (flightNum) {
-    const m = flightNum.match(/^([A-Z]{2,3})(\d+[A-Z]?)$/i);
-    return m ? `${m[1].toUpperCase()} ${m[2]}`.padEnd(8) : flightNum.slice(0, 8).padEnd(8);
-  }
-  const s   = (callsign ?? '?').trim().toUpperCase();
-  const num = s.replace(/^[A-Z]{2,3}/, '');
-  const pfx = iata ?? s.slice(0, 2);
-  return `${pfx} ${num}`.padEnd(8);
-}
-
-function ascii(str) {
-  return str.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9 ]/g, '');
-}
-
-function formatAirport(code, city) {
-  const label = city ?? getAirportCity(code) ?? (code ?? '?').toUpperCase();
-  return ascii(label.toUpperCase()).slice(0, AIRPORT_LEN).padEnd(AIRPORT_LEN);
-}
-
-function formatTime(unixSecs) {
-  return new Intl.DateTimeFormat('en-AU', {
-    timeZone: SYD_TZ,
-    hour:     '2-digit',
-    minute:   '2-digit',
-    hour12:   false,
-  }).format(new Date(unixSecs * 1000));
-}
 
 export default function FlightRow({ flight }) {
-  const iata    = getIataCode(flight.callsign);
+  const iata    = resolveAirlineIata(flight);
   const isArr   = flight.type === 'ARR';
   const accent  = isArr ? '#42A5F5' : '#66BB6A';
-  const flt     = formatFlightNum(flight.callsign, iata, flight.flight_num);
-  const airport = formatAirport(flight.airport, flight.city);
-  const time    = formatTime(flight.time);
+  const flt     = formatFlightNum(flight.callsign, iata, flight.flight_num, FLIGHT_LEN);
+  const airport = formatCity(flight.airport, flight.city, AIRPORT_LEN);
+  const time    = formatFlightTime(flight.time);
 
   return (
-    <div className="flight-row" style={{ '--row-accent': accent }}>
-
+    <div
+      className="flight-row"
+      style={{ '--row-accent': accent }}
+      title={formatFlightTooltip(flight)}
+    >
       <div className="col-direction">
         <PlaneIcon type={flight.type} size={28} />
       </div>
@@ -66,7 +46,6 @@ export default function FlightRow({ flight }) {
       <div className="col-time">
         <SplitFlapText text={time} />
       </div>
-
     </div>
   );
 }

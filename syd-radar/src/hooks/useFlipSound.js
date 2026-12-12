@@ -1,5 +1,9 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { useAnimSettings } from '../context/AnimSettings';
+
 // Singleton AudioContext — shared across all board instances
 let _ctx = null;
+let _audioUnlocked = false;
 // Callbacks fired once when AudioContext is first unlocked (first user gesture).
 // SplitFlapChar subscribes so it can replay its animation with sound.
 const _unlockListeners = new Set();
@@ -45,14 +49,18 @@ function doPlayBoard(ctx, numChars, durationSecs) {
 
 // Subscribe to the one-time audio unlock event. Returns an unsubscribe fn.
 export function subscribeAudioUnlock(cb) {
+  if (_audioUnlocked) return () => {};
   _unlockListeners.add(cb);
   return () => _unlockListeners.delete(cb);
 }
 
-import { useCallback, useEffect } from 'react';
-
 export function useFlipSound() {
+  const { muted } = useAnimSettings();
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+
   useEffect(() => {
+    if (_audioUnlocked) return;
     const unlock = () => {
       if (!_ctx) {
         try {
@@ -61,8 +69,10 @@ export function useFlipSound() {
       }
       const ready = _ctx.state === 'suspended' ? _ctx.resume() : Promise.resolve();
       ready.then(() => {
-        // Notify all SplitFlapChar instances so they replay with sound
-        _unlockListeners.forEach(cb => cb());
+        _audioUnlocked = true;
+        if (!mutedRef.current) {
+          _unlockListeners.forEach(cb => cb());
+        }
         _unlockListeners.clear();
       }).catch(() => {});
     };
@@ -78,14 +88,14 @@ export function useFlipSound() {
 
   const playBoardUpdate = useCallback((numChars = 14, durationSecs = 0.35) => {
     try {
-      if (!_ctx || _ctx.state !== 'running') return;
+      if (mutedRef.current || !_ctx || _ctx.state !== 'running') return;
       doPlayBoard(_ctx, numChars, durationSecs);
     } catch (_) {}
   }, []);
 
   const playTick = useCallback(() => {
     try {
-      if (!_ctx || _ctx.state !== 'running') return;
+      if (mutedRef.current || !_ctx || _ctx.state !== 'running') return;
       playClick(_ctx, _ctx.currentTime + 0.005);
     } catch (_) {}
   }, []);
