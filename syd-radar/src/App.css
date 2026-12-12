@@ -16,13 +16,15 @@
 .mode-bar {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .mode-btn {
   background: none;
   border: 1px solid #2a2a2a;
   border-radius: 4px;
-  color: #444;
+  color: #777;
   font-family: 'Share Tech Mono', monospace;
   font-size: 11px;
   letter-spacing: 2px;
@@ -32,8 +34,13 @@
 }
 
 .mode-btn:hover {
-  color: #888;
-  border-color: #444;
+  color: #bbb;
+  border-color: #4a4a4a;
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid #F5A623;
+  outline-offset: 2px;
 }
 
 .mode-btn.active {
@@ -41,4 +48,9 @@
   border-color: #F5A623;
   background: rgba(245, 166, 35, 0.06);
   text-shadow: 0 0 8px rgba(245, 166, 35, 0.4);
+}
+
+@media (max-width: 640px) {
+  .app { padding: 14px 8px; gap: 12px; }
+  .mode-btn { padding: 6px 12px; font-size: 10px; letter-spacing: 1.5px; }
 }

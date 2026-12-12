@@ -19,15 +19,17 @@ export function isStale(lastSuccess, now, thresholdMs) {
 }
 
 // Merge incoming flights (any shape) into the accumulated list: drops entries without
-// an id, dedupes by id against `seen`, newest first, capped. Returns { list, added }.
+// an id, dedupes by id against `seen`, sorted newest first by _timeMs, capped. Returns { list, added }.
 export function mergeFlights(existing, incoming, seen, nowMs = Date.now(), cap = 100) {
   if (!Array.isArray(incoming)) return { list: existing, added: 0 };
   const fresh = [];
   for (const f of incoming) {
     if (!f || typeof f !== 'object' || f.id == null || seen.has(f.id)) continue;
     seen.add(f.id);
-    fresh.push({ ...f, _timeMs: (f.time ?? Math.floor(nowMs / 1000)) * 1000 });
+    const secs = typeof f.time === 'number' && Number.isFinite(f.time) ? f.time : Math.floor(nowMs / 1000);
+    fresh.push({ ...f, _timeMs: secs * 1000 });
   }
   if (!fresh.length) return { list: existing, added: 0 };
-  return { list: [...fresh, ...existing].slice(0, cap), added: fresh.length };
+  const merged = [...fresh, ...existing].sort((a, b) => b._timeMs - a._timeMs);
+  return { list: merged.slice(0, cap), added: fresh.length };
 }

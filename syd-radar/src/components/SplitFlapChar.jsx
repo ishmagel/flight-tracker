@@ -6,19 +6,23 @@ import './SplitFlapChar.css';
 const CHARSET  = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:/→°-';
 const SCRAMBLE = 2;
 
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export default function SplitFlapChar({ char = ' ', delay = 0, onFlip }) {
-  const target   = (char || ' ').toUpperCase();
+  const target = (char || ' ').toUpperCase();
   const { flipMs } = useAnimSettings();
   // Use a ref so runSequence closure always reads current value
-  const flipRef  = useRef(flipMs);
+  const flipRef = useRef(flipMs);
   flipRef.current = flipMs;
 
-  const [shown,   setShown]   = useState(' ');
-  const [phase,   setPhase]   = useState('idle');
+  const [shown, setShown] = useState(' ');
+  const [phase, setPhase] = useState('idle');
   const timersRef = useRef([]);
   const shownRef  = useRef(' ');
-  const busyRef   = useRef(false);
-  const queueRef  = useRef(null);
 
   const clear = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
@@ -26,8 +30,7 @@ export default function SplitFlapChar({ char = ' ', delay = 0, onFlip }) {
   }, []);
 
   const runSequence = useCallback((seq) => {
-    busyRef.current  = true;
-    queueRef.current = null;
+    clear();
     const ms = flipRef.current;
 
     seq.forEach((c, i) => {
@@ -41,40 +44,38 @@ export default function SplitFlapChar({ char = ' ', delay = 0, onFlip }) {
         if (isLast) {
           const t2 = setTimeout(() => {
             setPhase('idle');
-            busyRef.current = false;
-            if (queueRef.current) runSequence(queueRef.current);
           }, flipRef.current);
           timersRef.current.push(t2);
         }
       }, delay + i * ms);
       timersRef.current.push(t);
     });
-  }, [delay, onFlip]);
+  }, [clear, delay, onFlip]);
 
   useEffect(() => {
     if (target === shownRef.current) return;
-    clear();
+    if (prefersReducedMotion()) {
+      clear();
+      setPhase('idle');
+      setShown(target);
+      shownRef.current = target;
+      return;
+    }
+
     const seq = [];
     for (let i = 0; i < SCRAMBLE; i++) {
       seq.push(CHARSET[Math.floor(Math.random() * CHARSET.length)]);
     }
     seq.push(target);
+    runSequence(seq);
 
-    if (busyRef.current) {
-      queueRef.current = seq;
-    } else {
-      runSequence(seq);
-    }
     return clear;
   }, [target, clear, runSequence]);
 
   // On first user gesture, AudioContext unlocks — replay the flip so sound + animation are in sync
   useEffect(() => {
-    if (target === ' ') return;
+    if (target === ' ' || prefersReducedMotion()) return;
     return subscribeAudioUnlock(() => {
-      clear();
-      busyRef.current = false;
-      queueRef.current = null;
       const seq = [];
       for (let i = 0; i < SCRAMBLE; i++) {
         seq.push(CHARSET[Math.floor(Math.random() * CHARSET.length)]);
@@ -82,7 +83,7 @@ export default function SplitFlapChar({ char = ' ', delay = 0, onFlip }) {
       seq.push(target);
       runSequence(seq);
     });
-  }, [target, clear, runSequence]);
+  }, [target, runSequence]);
 
   return (
     <div

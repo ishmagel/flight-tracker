@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AIRLINE_NAMES } from '../utils/airlineMap';
+import { useState, useEffect } from 'react';
+import { AIRLINE_NAMES, getFallbackAirlineLabel } from '../utils/airlineMap';
 
 // kiwi.com CDN first, avs.io as fallback (broader regional coverage)
 const makeSrcs = iata => [
@@ -10,8 +10,10 @@ const makeSrcs = iata => [
 
 export default function AirlineLogo({ iata, callsign }) {
   const [srcIdx, setSrcIdx] = useState(0);
-  const name  = AIRLINE_NAMES[iata] ?? iata ?? callsign?.slice(0, 3) ?? '??';
-  const label = iata || callsign?.slice(0, 3) || '??';
+  useEffect(() => { setSrcIdx(0); }, [iata, callsign]);
+
+  const label = getFallbackAirlineLabel(iata, callsign);
+  const name  = AIRLINE_NAMES[iata] ?? label;
   const srcs  = iata ? makeSrcs(iata) : [];
 
   return (
@@ -21,6 +23,8 @@ export default function AirlineLogo({ iata, callsign }) {
           className="airline-logo"
           src={srcs[srcIdx]}
           alt={name}
+          loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setSrcIdx(i => i + 1)}
         />
       ) : (

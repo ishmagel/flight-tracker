@@ -6,6 +6,7 @@ import { mergeFlights, pollDelay } from '../utils/feedLogic';
 const FLIGHTS_API_URL = import.meta.env.VITE_FLIGHTS_API_URL;
 
 export const FLIGHTS_POLL_MS = 10_000;
+const FETCH_TIMEOUT_MS = 10_000;
 
 export function useHAFlights() {
   const [flights,     setFlights]     = useState([]);
@@ -30,13 +31,17 @@ export function useHAFlights() {
 
     let destroyed = false;
     let timer = null;
+    let activeCtrl = null;
     let failures = 0;
     const url = `${FLIGHTS_API_URL.replace(/\/$/, '')}/flights`;
 
     async function poll() {
+      const ctrl = new AbortController();
+      activeCtrl = ctrl;
+      const timeoutId = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
       try {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error(r.status);
+        const r = await fetch(url, { signal: ctrl.signal });
+        if (!r.ok) throw new Error(String(r.status));
         const data = await r.json();
         if (destroyed) return;
         addFlights(data.flights ?? []);
@@ -44,9 +49,12 @@ export function useHAFlights() {
         setLastSuccess(Date.now());
         setError(null);
       } catch (_) {
+        if (destroyed) return;
         failures++;
-        if (!destroyed) setError('FLIGHT FEED ERROR');
+        setError('FLIGHT FEED ERROR');
       } finally {
+        clearTimeout(timeoutId);
+        if (activeCtrl === ctrl) activeCtrl = null;
         if (!destroyed) {
           setLoading(false);
           timer = setTimeout(poll, pollDelay(failures, FLIGHTS_POLL_MS));
@@ -55,7 +63,11 @@ export function useHAFlights() {
     }
 
     poll();
-    return () => { destroyed = true; clearTimeout(timer); };
+    return () => {
+      destroyed = true;
+      clearTimeout(timer);
+      activeCtrl?.abort();
+    };
   }, []);
 
   return { flights, lastUpdate, lastSuccess, loading, error, isMock: false };

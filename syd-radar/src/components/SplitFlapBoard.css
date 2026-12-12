@@ -4,9 +4,7 @@
   background: #0d0d0d;
   border: 1px solid #222;
   border-radius: 6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
   box-shadow:
     0 0 0 1px #1a1a1a,
     0 4px 32px rgba(0,0,0,0.8),
@@ -19,6 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 16px;
   height: 48px;
   background: #0a0a0a;
@@ -29,11 +28,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .board-icon {
   font-size: 18px;
   filter: drop-shadow(0 0 6px rgba(245,166,35,0.6));
+  flex-shrink: 0;
 }
 
 .board-name {
@@ -42,23 +43,28 @@
   letter-spacing: 3px;
   text-transform: uppercase;
   text-shadow: 0 0 10px rgba(245, 166, 35, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .board-badge {
   font-size: 11px;
-  color: #555;
+  color: #888;
   letter-spacing: 1px;
   padding: 2px 8px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid #2e2e2e;
   border-radius: 3px;
-  margin-left: 8px;
+  margin-left: 4px;
+  flex-shrink: 0;
 }
-.board-badge.mock { color: #FF9800; border-color: #3a2a10; }
+.board-badge.mock { color: #FF9800; border-color: #4a3515; }
 
 .board-header-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .board-clock {
@@ -66,21 +72,22 @@
   font-size: 20px;
   letter-spacing: 4px;
   text-shadow: 0 0 10px rgba(245, 166, 35, 0.5);
+  font-variant-numeric: tabular-nums;
 }
 
 .settings-btn {
   background: none;
   border: 1px solid #2a2a2a;
   border-radius: 4px;
-  color: #444;
-  font-size: 16px;
+  color: #777;
+  font-size: 14px;
   width: 30px;
   height: 26px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
   line-height: 1;
   padding: 0;
 }
@@ -88,6 +95,17 @@
 .settings-btn.active {
   color: #F5A623;
   border-color: #F5A623;
+}
+.settings-btn.muted {
+  color: #666;
+  border-color: #242424;
+  opacity: 0.75;
+}
+.settings-btn:focus-visible,
+.setting-action-btn:focus-visible,
+.inline-action-btn:focus-visible {
+  outline: 2px solid #F5A623;
+  outline-offset: 2px;
 }
 
 /* ── Settings panel ── */
@@ -109,7 +127,7 @@
 .setting-label {
   font-size: 10px;
   letter-spacing: 2px;
-  color: #555;
+  color: #888;
   width: 110px;
   flex-shrink: 0;
   text-transform: uppercase;
@@ -131,6 +149,73 @@
   flex-shrink: 0;
 }
 
+.setting-key-row {
+  padding-top: 6px;
+  border-top: 1px solid #181818;
+}
+
+.setting-key-input {
+  flex: 1;
+  min-width: 0;
+  background: #141414;
+  border: 1px solid #2c2c2c;
+  border-radius: 3px;
+  color: #ddd;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 5px 8px;
+}
+.setting-key-input:focus {
+  outline: none;
+  border-color: #F5A623;
+}
+
+.setting-action-btn,
+.inline-action-btn {
+  background: none;
+  border: 1px solid #333;
+  border-radius: 3px;
+  color: #F5A623;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.setting-action-btn:hover:not(:disabled),
+.inline-action-btn:hover {
+  border-color: #F5A623;
+  background: rgba(245, 166, 35, 0.08);
+}
+.setting-action-btn:disabled {
+  color: #444;
+  border-color: #222;
+  cursor: not-allowed;
+}
+.setting-action-btn.danger {
+  color: #ef5350;
+  border-color: #3a2020;
+}
+.setting-action-btn.danger:hover {
+  border-color: #ef5350;
+  background: rgba(239, 83, 80, 0.08);
+}
+
+/* ── Horizontal scroll wrapper (keeps header/footer pinned on mobile) ── */
+.board-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.board-scroll-inner {
+  width: max-content;
+  min-width: 100%;
+}
+
 /* ── Column labels ── */
 .board-cols {
   display: flex;
@@ -143,21 +228,22 @@
 }
 
 .col-label {
-  color: #3a3a3a;
+  color: #6b6b6b;
   font-size: 10px;
   letter-spacing: 2px;
   text-transform: uppercase;
   flex-shrink: 0;
 }
 
-.col-label-dir          { width: 48px; }
-.col-label-logo         { width: 90px; }
-.col-label-flight       { min-width: 168px; }   /* 8 chars — flight number */
-.col-label-time         { min-width: 120px; }   /* 5 chars — HH:MM */
-.col-label-airport      { min-width: 312px; }   /* 13 chars — city names */
-.col-label-venue        { min-width: 168px; }   /* 8 chars — venue names */
-.col-label-combined-name { min-width: 288px; }  /* 12 chars — flight/beer */
-.col-label-combined-dest { min-width: 288px; }  /* 12 chars — city/venue */
+/* Exact widths: each split-flap cell is 22px + 2px margin = 24px */
+.col-label-dir           { width: 48px; }
+.col-label-logo          { width: 90px; }
+.col-label-flight        { width: 192px; }  /* 8 chars  — flight number */
+.col-label-time          { width: 120px; }  /* 5 chars  — HH:MM */
+.col-label-airport       { width: 312px; }  /* 13 chars — city names */
+.col-label-venue         { width: 192px; }  /* 8 chars  — legacy venue */
+.col-label-combined-name { width: 288px; }  /* 12 chars — flight/beer */
+.col-label-combined-dest { width: 288px; }  /* 12 chars — city/venue */
 
 /* ── Rows area ── */
 .board-rows { min-height: 76px; }
@@ -166,13 +252,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   height: 152px;
-  color: #2a2a2a;
+  color: #777;
   font-size: 13px;
   letter-spacing: 3px;
+  padding: 0 20px;
+  text-align: center;
+}
+.board-empty.accent {
+  color: #F5A623;
+  text-shadow: 0 0 10px rgba(245, 166, 35, 0.25);
+}
+.board-empty-error {
+  color: #ef5350;
 }
 
-/* ── Progress bar ── */
+/* ── Update sweep accent bar ── */
 .board-progress {
   height: 2px;
   background: #161616;
@@ -184,14 +280,16 @@
   position: absolute;
   top: 0; left: 0;
   height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, #F5A623, #FFD54F);
-  animation: progressFill linear forwards;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #F5A623, #FFD54F, transparent);
+  transform-origin: left center;
+  animation: updateSweep 1.2s ease-out forwards;
 }
 
-@keyframes progressFill {
-  from { width: 0%; }
-  to   { width: 100%; }
+@keyframes updateSweep {
+  0%   { transform: translateX(-100%); opacity: 0.9; }
+  70%  { transform: translateX(0%);    opacity: 0.7; }
+  100% { transform: translateX(100%);  opacity: 0;   }
 }
 
 /* ── Footer ── */
@@ -199,17 +297,32 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 16px;
-  height: 30px;
+  min-height: 30px;
   background: #090909;
   border-top: 1px solid #1a1a1a;
-  color: #333;
+  color: #6b6b6b;
   font-size: 10px;
   letter-spacing: 2px;
 }
 
-.board-footer a { color: #444; text-decoration: none; }
-.board-footer a:hover { color: #666; }
+.board-footer-left {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-footer-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.board-footer a { color: #888; text-decoration: none; }
+.board-footer a:hover { color: #F5A623; }
 
 .board-pulse {
   display: inline-block;
@@ -217,9 +330,9 @@
   height: 6px;
   border-radius: 50%;
   background: #4CAF50;
-  margin-right: 6px;
+  margin-right: 8px;
   animation: pulse 2s ease-in-out infinite;
-  vertical-align: middle;
+  flex-shrink: 0;
 }
 .board-pulse.stale { background: #FF9800; }
 .board-pulse.error { background: #f44336; animation: none; }
@@ -227,4 +340,20 @@
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.3; }
+}
+
+@media (max-width: 640px) {
+  .board-header { padding: 0 12px; }
+  .board-name { font-size: 12px; letter-spacing: 2px; }
+  .board-clock { font-size: 16px; letter-spacing: 2px; }
+  .board-badge { display: none; }
+  .board-footer { padding: 6px 12px; font-size: 9px; letter-spacing: 1px; }
+  .setting-label { width: 88px; font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-pulse,
+  .board-progress-bar {
+    animation: none;
+  }
 }

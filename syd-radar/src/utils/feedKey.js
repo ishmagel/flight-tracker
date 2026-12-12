@@ -3,6 +3,7 @@
 // https://syd-departures.pages.dev/#key=<key>; the key is then kept in localStorage and removed from the URL.
 
 export const FEED_KEY_STORAGE = 'untappdFeedKey';
+export const FEED_KEY_EVENT   = 'untappd-feed-key-changed';
 
 /** Returns the key from a location hash like "#key=abc" (or "#foo=1&key=abc"), else null. */
 export function keyFromHash(hash) {
@@ -38,4 +39,27 @@ export function loadFeedKey() {
   } catch {
     return null;
   }
+}
+
+/** Persists a key entered in the UI and notifies live hooks to reconnect. */
+export function saveFeedKey(raw) {
+  if (typeof window === 'undefined') return false;
+  const key = typeof raw === 'string' ? raw.trim() : '';
+  if (!key) return false;
+  try {
+    window.localStorage.setItem(FEED_KEY_STORAGE, key);
+    window.dispatchEvent(new Event(FEED_KEY_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Clears the stored key and notifies live hooks to disconnect. */
+export function clearFeedKey() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(FEED_KEY_STORAGE);
+    window.dispatchEvent(new Event(FEED_KEY_EVENT));
+  } catch {}
 }
